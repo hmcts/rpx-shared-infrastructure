@@ -22,3 +22,13 @@ data "azurerm_user_assigned_identity" "jenkins" {
 output "vaultName" {
   value = module.key_vault.key_vault_name
 }
+
+# DTSPO-37406: EXUI Demo checks run on Preview workers (jenkins-preview-mi) and need to read named secrets
+resource "azurerm_key_vault_access_policy" "jenkins_preview_mi_demo" {
+  count        = var.env == "demo" ? 1 : 0
+  key_vault_id = module.key_vault.key_vault_id
+  object_id    = "a289f989-29fd-46c0-a590-d4bb2be50d39" # jenkins-preview-mi
+  tenant_id    = var.tenant_id
+
+  secret_permissions = ["Get"]
+}
